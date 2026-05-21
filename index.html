@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FREE ZA! • Shop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --purple: #5C2D8C;
+      --hotpink: #E91E8A;
+      --lime: #A3E635;
+      --yellow: #FFEA00;
+    }
+    body {
+      background: linear-gradient(135deg, #5C2D8C, #7B2CBF);
+      font-family: 'Fredoka', system-ui, sans-serif;
+      color: white;
+    }
+    .hero-text {
+      font-family: 'Bangers', sans-serif;
+      text-shadow: -6px -6px 0 #000, 6px -6px 0 #000, -6px 6px 0 #000, 6px 6px 0 #000;
+    }
+    .product-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .product-card:hover {
+      transform: scale(1.06) rotate(1deg);
+      box-shadow: 0 0 40px #FFEA00;
+    }
+    .nav-link {
+      font-family: 'Press Start 2P', sans-serif;
+    }
+    .cart-drawer {
+      transform: translateX(100%);
+      transition: transform 0.4s ease;
+    }
+    .cart-drawer.open {
+      transform: translateX(0);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+
+  <!-- HERO -->
+  <header class="text-center py-12 px-4 relative overflow-hidden">
+    <div class="max-w-4xl mx-auto">
+      <h1 class="hero-text text-7xl md:text-[5.5rem] leading-none text-[#A3E635] mb-2">FREE ZA!</h1>
+      <p class="text-[#FFEA00] text-5xl md:text-6xl font-bold tracking-widest -mt-4">SHOP</p>
+    </div>
+  </header>
+
+  <!-- NAV -->
+  <nav class="bg-black/70 backdrop-blur sticky top-0 z-50 border-b-4 border-[#FFEA00]">
+    <div class="max-w-6xl mx-auto px-6 py-5 flex justify-between items-center">
+      <div class="flex gap-8 text-lg">
+        <a href="#" class="nav-link text-[#FFEA00] hover:text-white">ALL</a>
+        <a href="#" class="nav-link hover:text-[#FFEA00]">NEW</a>
+        <a href="#" class="nav-link hover:text-[#FFEA00]">PUNCH CARD</a>
+      </div>
+      <button onclick="toggleCart()" class="flex items-center gap-2 bg-black border-4 border-[#FFEA00] px-6 py-3 rounded-2xl font-bold text-black hover:bg-[#FFEA00] hover:text-black transition">
+        🛒 <span id="cart-count" class="bg-[#A3E635] text-black px-3 py-1 rounded-full">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- PRODUCTS -->
+  <main class="max-w-6xl mx-auto px-6 py-12">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8" id="product-grid"></div>
+  </main>
+
+  <!-- CART DRAWER -->
+  <div id="cart-drawer" class="cart-drawer fixed top-0 right-0 h-full w-full max-w-md bg-[#4A1F6B] border-l-8 border-[#FFEA00] shadow-2xl z-[100] p-6 overflow-auto">
+    <div class="flex justify-between items-center mb-8">
+      <h2 class="text-4xl font-bold text-[#FFEA00]">YOUR CART</h2>
+      <button onclick="toggleCart()" class="text-4xl">✕</button>
+    </div>
+    <div id="cart-items" class="space-y-6"></div>
+    <div class="mt-10 border-t-4 border-[#FFEA00] pt-6">
+      <div class="flex justify-between text-2xl mb-8">
+        <span>TOTAL</span>
+        <span id="cart-total" class="font-bold text-[#A3E635]">$0</span>
+      </div>
+      <button onclick="checkout()" class="w-full bg-[#A3E635] hover:bg-[#FFEA00] text-black font-bold py-6 rounded-3xl text-2xl transition">CHECKOUT</button>
+    </div>
+  </div>
+
+  <script>
+    let cart = [];
+
+    const products = [
+      { id:1, name: "ZA Classic Tee", price: 28, img: "https://picsum.photos/id/20/600/600" },
+      { id:2, name: "Neon Hoodie", price: 45, img: "https://picsum.photos/id/64/600/600" },
+      { id:3, name: "Y2K Dad Cap", price: 22, img: "https://picsum.photos/id/180/600/600" },
+      { id:4, name: "Retro Racing Jacket", price: 68, img: "https://picsum.photos/id/201/600/600" },
+      { id:5, name: "Sticker Bomb Pack", price: 12, img: "https://picsum.photos/id/237/600/600" },
+      { id:6, name: "ZA Ceramic Mug", price: 18, img: "https://picsum.photos/id/251/600/600" },
+    ];
+
+    function renderProducts() {
+      const grid = document.getElementById('product-grid');
+      grid.innerHTML = '';
+      products.forEach(product => {
+        const card = document.createElement('div');
+        card.className = `product-card bg-white/10 backdrop-blur border-4 border-[#FFEA00] rounded-3xl overflow-hidden`;
+        card.innerHTML = `
+          <img src="${product.img}" class="w-full h-72 object-cover">
+          <div class="p-6">
+            <h3 class="text-2xl font-bold">${product.name}</h3>
+            <p class="text-4xl font-bold text-[#FFEA00] mt-2">$${product.price}</p>
+            <button onclick="addToCart(${product.id})" 
+                    class="mt-6 w-full bg-[#A3E635] hover:bg-[#FFEA00] text-black font-bold py-5 rounded-2xl text-xl transition">
+              ADD TO CART
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({...product, qty: 1});
+      
+      updateCart();
+      document.getElementById('cart-count').textContent = cart.reduce((a,c)=>a+c.qty,0);
+    }
+
+    function updateCart() {
+      const container = document.getElementById('cart-items');
+      container.innerHTML = '';
+      let total = 0;
+
+      cart.forEach((item, index) => {
+        total += item.price * item.qty;
+        const div = document.createElement('div');
+        div.className = "flex gap-4 bg-black/30 p-4 rounded-2xl";
+        div.innerHTML = `
+          <img src="${item.img}" class="w-20 h-20 object-cover rounded-xl">
+          <div class="flex-1">
+            <h4 class="font-bold">${item.name}</h4>
+            <p class="text-[#FFEA00]">$${item.price} × ${item.qty}</p>
+            <div class="flex gap-3 mt-2">
+              <button onclick="changeQty(${index}, -1)" class="w-8 h-8 border border-white rounded-full">-</button>
+              <button onclick="changeQty(${index}, 1)" class="w-8 h-8 border border-white rounded-full">+</button>
+              <button onclick="removeFromCart(${index})" class="ml-auto text-red-400">Remove</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+
+      document.getElementById('cart-total').textContent = '$' + total;
+    }
+
+    function changeQty(index, change) {
+      cart[index].qty += change;
+      if (cart[index].qty < 1) cart.splice(index, 1);
+      updateCart();
+      document.getElementById('cart-count').textContent = cart.reduce((a,c)=>a+c.qty,0);
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCart();
+      document.getElementById('cart-count').textContent = cart.reduce((a,c)=>a+c.qty,0);
+    }
+
+    function toggleCart() {
+      document.getElementById('cart-drawer').classList.toggle('open');
+    }
+
+    function checkout() {
+      alert("🎉 Thank you! This is a demo. In the real site we'll connect Stripe / PayPal / Square.");
+      cart = [];
+      updateCart();
+      toggleCart();
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
